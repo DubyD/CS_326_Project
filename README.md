@@ -256,3 +256,28 @@ The response also includes uptime and a timestamp.
 
 Signed server-side sessions are used so the application can maintain
 login state without trusting user IDs or roles submitted by the client.
+
+## Accessibility Audit
+
+- Keyboard navigation: Native buttons, links and form controls
+  support Tab, Shift+Tab, Enter and Space.
+- Labels: The language, source code, username and password
+  fields have associated labels. Delete buttons have an
+  aria-label, and error messages use role="alert".
+- Contrast: The interface uses dark text on light backgrounds
+  and light text on dark backgrounds.
+- Focus: Deleting a conversion previously caused focus to
+  return to the page body. Focus now moves to a remaining
+  delete button or the history list when it becomes empty.
+
+### How to Test
+
+1. Navigate through the page using only the keyboard.
+2. Check that each form field has an accessible name.
+3. Use browser developer tools to check text contrast.
+4. Create two conversions and delete one using the keyboard.
+5. Verify that focus moves to a remaining delete button.
+6. Delete the final conversion and verify that focus moves
+   to the history list.
+
+Manual browser verification is still required.
