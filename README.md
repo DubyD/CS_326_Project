@@ -187,3 +187,72 @@ Edmund Chang:
 -Sprint 2: One decision I made was to use an async error handler instead of catching failures and sending a 500 status code directly. I decided to wrap the async handler in conversionController.js with asyncHandler. In addition, I decided to store the async handler function in a utilities folder, that way different files can all use the same async handler function. Another alternative I considered was to have the async handler show up in multiple places, but this is code duplication and bad practice, especially if we want to make a change to the async handler function. The shipped version is better because it makes errors observable, it doesn't depend on specific status codes, and it prevents problems related to Express's rejected promises, which aren't thrown synchronously.
 -Sprint 3: One decision I made was to convert the form in index.ejs to HTMX, by adding an HTMX script to <head> and modifying the form element to have hx-\* attributes. One alternative is to change only the #result or #errorMessage part, and not the entire form to be HTMX. The version I shipped is better now because now we can replace some of the functionality of app.js with HTMX in index.ejs, and we don't need the original handler's javascript to validate the interaction.
 -Sprint 4: One decision I made was for the health check (/health) to only check database connectivity and report a binary enum status code (either up or degraded), instead of returning a generic 200 status code we return a specific 503 HTTP status code when the database isn't up. One credible alternative would be to always return a 200 status code and include more details in the response body, such as information about whether the databse is up or down. However, the shipped version is better because without a database we can't do that much, so we define health as the database up and runnING. What the alternative (always return a 200 status cod eeven if the catabase is down) would mean developers need to manually read the response body to see if the database is running or not, and we would still report good health even if our MongoDB isn't running properly.
+
+## System Architecture
+
+```mermaid
+flowchart TD
+    A["Browser: EJS views and public/app.js"] --> B["server.js: Express"]
+
+    B --> C["express-session: signed sid cookie"]
+    C --> D["routes/pageRoutes.js: requireLogin"]
+    C --> E["routes/authRoutes.js"]
+    C --> F["routes/conversionRoutes.js: requireApi login guard"]
+
+    D --> G["controllers/pageController.js"]
+    G --> A
+
+    E --> H["controllers/authController.js"]
+    H --> I["services/authService.js: bcrypt"]
+    I --> J["repositories/userRepository.js"]
+    J --> K["User model"]
+
+    F --> L["controllers/conversionController.js"]
+    L --> M["services/conversionService.js: loadOwned and isOwnerOrAdmin"]
+    M --> N["repositories/conversionRepository.js"]
+    M --> O["backend/converter.py"]
+    N --> P["Conversion model"]
+
+    K --> Q["MongoDB"]
+    P --> Q
+    B --> R["db.js: database connection"]
+    R --> Q
+
+    B --> S["GET /health"]
+    S --> R
+
+    D --> T["middleware/auth.js"]
+    F --> T
+    T --> J
+```
+
+The authentication middleware checks the signed session before
+allowing access to protected routes. The conversion service checks
+whether the current user owns a conversion or is an administrator
+before allowing updates or deletions. The User and Conversion
+Mongoose models are defined inside their respective repositories.
+
+## Health Check
+
+With the server running, use:
+
+    curl -i http://localhost:3000/health
+
+The endpoint returns HTTP 200 with status UP when MongoDB is
+connected. If the database becomes disconnected while the server
+is running, it returns HTTP 503 with status DEGRADED.
+The response also includes uptime and a timestamp.
+
+## Testing Authorization
+
+1. Sign up with two different member accounts.
+2. Log in as the first user and create a conversion.
+3. Record the ID of that conversion.
+4. Log in as the second user in a separate browser session.
+5. Send PATCH and DELETE requests for the first user's conversion.
+6. Both requests should return HTTP 403 and leave the record unchanged.
+7. Repeat as the owner or an administrator. The requests should succeed.
+8. Log out and repeat the requests. They should return HTTP 401.
+
+Signed server-side sessions are used so the application can maintain
+login state without trusting user IDs or roles submitted by the client.
