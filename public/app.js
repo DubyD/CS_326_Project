@@ -56,12 +56,26 @@ async function viewConversion(id) {
 // Delete by id
 async function deleteConversion(id) {
   try {
+    const items = Array.from(historyList.querySelectorAll(".history-item"));
+    const index = items.findIndex(item => item.dataset.id === String(id));
+
     const res = await fetch(`/conversions/${id}`, { method: "DELETE" });
     if (res.status !== 200 && res.status !== 204) {
-      errorMessage.textContent = `no conversions`;
+      errorMessage.textContent = "no conversions";
       return;
     }
+
     await refreshHistory();
+
+    const remaining = historyList.querySelectorAll(".history-item");
+
+    if (remaining.length > 0) {
+      const nextIndex = Math.max(0, Math.min(index, remaining.length - 1));
+      remaining[nextIndex].querySelector(".history-delete").focus();
+    } else {
+      historyList.setAttribute("tabindex", "-1");
+      historyList.focus();
+    }
   } catch (err) {
     errorMessage.textContent = err.message;
   }
