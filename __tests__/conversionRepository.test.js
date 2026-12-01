@@ -65,16 +65,52 @@ test("create passes only known fields, including owner", async () => {
   });
 });
 
-test("updateById uses new + validators", async () => {
+test("updateById uses returnDocument and validators", async () => {
+  isValidObjectId.mockReturnValue(true);
   await repo.updateById("id", { language: "c" });
   expect(Model.findByIdAndUpdate).toHaveBeenCalledWith(
     "id",
     { language: "c" },
-    { new: true, runValidators: true },
+    { returnDocument: "after", runValidators: true },
   );
 });
 
 test("removeById deletes", async () => {
+  isValidObjectId.mockReturnValue(true);
   await repo.removeById("id");
   expect(Model.findByIdAndDelete).toHaveBeenCalledWith("id");
+});
+
+
+test.each(["bad", "", null, undefined])(
+  "updateById rejects invalid ID %p",
+  async (id) => {
+    isValidObjectId.mockReturnValue(false);
+    await expect(repo.updateById(id, { language: "c" })).resolves.toBeNull();
+    expect(isValidObjectId).toHaveBeenCalledWith(id);
+    expect(Model.findByIdAndUpdate).not.toHaveBeenCalled();
+  }
+);
+
+test.each(["bad", "", null, undefined])(
+  "removeById rejects invalid ID %p",
+  async (id) => {
+    isValidObjectId.mockReturnValue(false);
+    await expect(repo.removeById(id)).resolves.toBeNull();
+    expect(isValidObjectId).toHaveBeenCalledWith(id);
+    expect(Model.findByIdAndDelete).not.toHaveBeenCalled();
+  }
+);
+
+test("updateById passes an empty update object correctly", async () => {
+  isValidObjectId.mockReturnValue(true);
+  Model.findByIdAndUpdate.mockResolvedValue({ id: "id" });
+
+  await expect(repo.updateById("id", {})).resolves.toEqual({ id: "id" });
+
+  expect(Model.findByIdAndUpdate).toHaveBeenCalledWith(
+    "id",
+    {},
+    { returnDocument: "after", runValidators: true }
+  );
 });
