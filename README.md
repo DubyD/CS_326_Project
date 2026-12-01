@@ -188,6 +188,13 @@ Edmund Chang:
 -Sprint 3: One decision I made was to convert the form in index.ejs to HTMX, by adding an HTMX script to <head> and modifying the form element to have hx-\* attributes. One alternative is to change only the #result or #errorMessage part, and not the entire form to be HTMX. The version I shipped is better now because now we can replace some of the functionality of app.js with HTMX in index.ejs, and we don't need the original handler's javascript to validate the interaction.
 -Sprint 4: One decision I made was for the health check (/health) to only check database connectivity and report a binary enum status code (either up or degraded), instead of returning a generic 200 status code we return a specific 503 HTTP status code when the database isn't up. One credible alternative would be to always return a 200 status code and include more details in the response body, such as information about whether the databse is up or down. However, the shipped version is better because without a database we can't do that much, so we define health as the database up and runnING. What the alternative (always return a 200 status cod eeven if the catabase is down) would mean developers need to manually read the response body to see if the database is running or not, and we would still report good health even if our MongoDB isn't running properly.
 
+
+Hasanat Ashraf:
+
+- Sprint 4: One design decision I made was to check whether a conversion ID is valid before querying MongoDB in the conversion repository. Another option I considered was letting Mongoose throw a CastError and handling it in the controller. Checking the ID in the repository is better for our application because it keeps database-specific validation in one place and allows invalid IDs to be handled consistently. The alternative would require additional error handling in the controllers and could result in a 500 error instead of a 404 response if the error was not handled correctly.
+
+Signed: Hasanat Ashraf
+
 ## System Architecture
 
 ```mermaid
