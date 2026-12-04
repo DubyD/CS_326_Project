@@ -138,6 +138,17 @@ Unsupported language "Unsupported language …" (400)
 Code that doesn't compile The gcc error message (422)
 Ghidra not installed "Ghidra not found…" (500). Use the dev container or run a setup script.
 
+## Common setup bugs:
+
+- `Cannot find package 'express'` or `tailwindcss: command not found` when you run npm start
+  - you probably skipped `npm install`, just run it and then npm start again
+- "SESSION_SECRET is not set. Copy .env.example to .env first." and the server quits
+  - you don't have a .env file yet, run `cp .env.example .env` (on Windows it's `copy .env.example .env`)
+- every conversion fails with `spawn /path/to/python3 ENOENT`
+  - .env.example has PYTHON_BIN=/path/to/python3 which is just a placeholder, so either delete that line or put your actual python path (you can find it with `which python3`)
+- `EADDRINUSE: address already in use :::3000`
+  - something else is already running on port 3000, stop it or find it with `lsof -i :3000` and kill it
+
 ## Jest tests:
 
 Set up the testing environment with:
