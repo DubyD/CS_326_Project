@@ -83,11 +83,23 @@ Download MongoDB using powershell with the prompt:
 - npm run test:auth (bash scripts/test-auth.sh) checks all of the login and permission rules below with curl
   while the server is running, and it makes its own alice / bob / admin accounts in the
   database as it goes.
-- To make an admin account run: npm run seed:admin
-  - with no arguments that makes username admin with password admin123, change the
-    password in the .env or pass your own: npm run seed:admin -- admin2 myPassword
-  - the same thing by hand in the database:
-    db.users.updateOne({username: "admin"}, {$set: {role: "admin"}})
+### Creating an admin account
+
+Make sure MongoDB is running and `.env` is configured.
+Set `ADMIN_USERNAME` and `ADMIN_PASSWORD` in `.env`.
+The password must contain at least 6 characters.
+
+Run:
+
+```bash
+npm run seed:admin
+```
+
+The script creates an admin account or updates an existing
+account with the same username. Passwords are hashed using
+bcrypt before being stored in MongoDB.
+
+After seeding, log in using the configured admin credentials.
 
 ## Log in and roles:
 
